@@ -425,7 +425,11 @@ Status AudioPolicyService::getOutputForAttr(const media::audio::common::AudioAtt
 
     if (!mPackageManager.allowPlaybackCapture(VALUE_OR_RETURN_BINDER_STATUS(
         aidl2legacy_int32_t_uid_t(attributionSource.uid)))) {
-        attr.flags = static_cast<audio_flags_mask_t>(attr.flags | AUDIO_FLAG_NO_MEDIA_PROJECTION);
+//-----------------------rk code----------
+        //attr.flags = static_cast<audio_flags_mask_t>(attr.flags | AUDIO_FLAG_NO_MEDIA_PROJECTION);
+        if (attributionSource.uid != 1000)
+            attr.flags = static_cast<audio_flags_mask_t>(attr.flags | AUDIO_FLAG_NO_MEDIA_PROJECTION);
+//----------------------------------------
     }
     const bool bypassInterruptionAllowed = audioserver_permissions() ? (
             CHECK_PERM(MODIFY_AUDIO_ROUTING, attributionSource.uid) ||
