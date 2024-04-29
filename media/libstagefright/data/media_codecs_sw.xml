@@ -272,6 +272,7 @@
             <Feature name="bitrate-modes" value="CBR,VBR" />
             <Attribute name="software-codec" />
         </MediaCodec>
+        <!-- profiles and levels:  ProfileBaseline : Level45
         <MediaCodec name="c2.android.h263.encoder" type="video/3gpp">
             <Alias name="OMX.google.h263.encoder" />
             <!-- profiles and levels:  ProfileBaseline : Level45 -->
@@ -279,7 +280,8 @@
             <Limit name="alignment" value="16x16" />
             <Limit name="bitrate" range="1-128000" />
             <Attribute name="software-codec" />
-        </MediaCodec>
+        </MediaCodec-->
+        <!-- profiles and levels:  ProfileCore : Level2
         <MediaCodec name="c2.android.mpeg4.encoder" type="video/mp4v-es">
             <Alias name="OMX.google.mpeg4.encoder" />
             <!-- profiles and levels:  ProfileCore : Level2 -->
@@ -289,7 +291,7 @@
             <Limit name="blocks-per-second" range="12-1485" />
             <Limit name="bitrate" range="1-64000" />
             <Attribute name="software-codec" />
-        </MediaCodec>
+        </MediaCodec-->
         <MediaCodec name="c2.android.avc.encoder" type="video/avc" variant="slow-cpu,!slow-cpu">
             <Alias name="OMX.google.h264.encoder" />
             <Limit name="alignment" value="2x2" />
