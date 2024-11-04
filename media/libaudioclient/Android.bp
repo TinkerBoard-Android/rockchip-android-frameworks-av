@@ -426,6 +426,7 @@ aidl_interface {
         "aidl/android/media/ISoundDose.aidl",
         "aidl/android/media/ISoundDoseCallback.aidl",
         "aidl/android/media/SoundDoseRecord.aidl",
+        "aidl/android/media/IRkAiCallback.aidl",
     ],
     defaults: [
         "latest_android_media_audio_common_types_import_interface",

@@ -386,6 +386,10 @@ public:
     virtual status_t getSoundDoseInterface(const sp<media::ISoundDoseCallback>& callback,
                                            sp<media::ISoundDose>* soundDose) const = 0;
 
+//-----------------------rk code----------
+    virtual status_t setRkAiCallback(const sp<media::IRkAiCallback>& callback) = 0;
+//----------------------------------------
+
     virtual status_t invalidateTracks(const std::vector<audio_port_handle_t>& portIds) = 0;
 
     virtual status_t setBluetoothVariableLatencyEnabled(bool enabled) = 0;
@@ -516,6 +520,9 @@ public:
     status_t supportsBluetoothVariableLatency(bool* support) const override;
     status_t getSoundDoseInterface(const sp<media::ISoundDoseCallback>& callback,
                                    sp<media::ISoundDose>* soundDose) const override;
+//-----------------------rk code----------
+    status_t setRkAiCallback(const sp<media::IRkAiCallback>& callback) override;
+//----------------------------------------
     status_t invalidateTracks(const std::vector<audio_port_handle_t>& portIds) override;
     status_t getAudioPolicyConfig(media::AudioPolicyConfig* output) override;
     status_t getAudioMixPort(const struct audio_port_v7 *devicePort,
@@ -623,6 +630,9 @@ public:
             INVALIDATE_TRACKS = media::BnAudioFlingerService::TRANSACTION_invalidateTracks,
             GET_AUDIO_POLICY_CONFIG =
                     media::BnAudioFlingerService::TRANSACTION_getAudioPolicyConfig,
+//-----------------------rk code----------
+            SET_RKAI_AUDIO_CALLBACK = media::BnAudioFlingerService::TRANSACTION_setRkAiCallback,
+//----------------------------------------
             GET_AUDIO_MIX_PORT = media::BnAudioFlingerService::TRANSACTION_getAudioMixPort,
             SET_TRACKS_INTERNAL_MUTE = media::BnAudioFlingerService::TRANSACTION_setTracksInternalMute,
             RESET_REFERENCES_FOR_TEST =
@@ -757,6 +767,9 @@ public:
     Status supportsBluetoothVariableLatency(bool* support) override;
     Status getSoundDoseInterface(const sp<media::ISoundDoseCallback>& callback,
                                  sp<media::ISoundDose>* _aidl_return) override;
+//-----------------------rk code----------
+    Status setRkAiCallback(const sp<media::IRkAiCallback>& callback) override;
+//----------------------------------------
     Status invalidateTracks(const std::vector<int32_t>& portIds) override;
     Status getAudioPolicyConfig(media::AudioPolicyConfig* _aidl_return) override;
     Status getAudioMixPort(const media::AudioPortFw& devicePort,

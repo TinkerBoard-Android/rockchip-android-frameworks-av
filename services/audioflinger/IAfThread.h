@@ -81,6 +81,9 @@ public:
     virtual bool btNrecIsOff() const = 0;
     virtual float masterVolume_l() const
             REQUIRES(mutex()) = 0;
+//-----------------------rk code----------
+    virtual sp<media::IRkAiCallback> rkAiCallback_l() const REQUIRES(mutex()) = 0;
+//----------------------------------------
     virtual bool masterMute_l() const
             REQUIRES(mutex()) = 0;
     virtual float getMasterBalance_l() const

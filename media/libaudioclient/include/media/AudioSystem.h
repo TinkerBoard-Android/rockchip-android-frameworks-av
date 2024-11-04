@@ -54,6 +54,10 @@
 #include <utils/Errors.h>
 #include <utils/Mutex.h>
 
+//-----------------------rk code----------
+#include <android/media/IRkAiCallback.h>
+//----------------------------------------
+
 using android::content::AttributionSourceState;
 
 namespace android {
@@ -654,6 +658,10 @@ public:
      **/
     static status_t getSoundDoseInterface(const sp<media::ISoundDoseCallback>& callback,
                                           sp<media::ISoundDose>* soundDose);
+
+//-----------------------rk code----------
+    static status_t setRkAiCallback(const sp<media::IRkAiCallback>& callback);
+//----------------------------------------
 
     /**
      * Query how the direct playback is currently supported on the device.

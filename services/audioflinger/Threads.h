@@ -37,6 +37,15 @@
 #include <timing/MonotonicFrameCounter.h>
 #include <utils/Log.h>
 
+//-----------------------rk code----------
+#include <stdio.h>
+#include <audio_utils/resampler.h>
+#include <media/stagefright/foundation/AHandler.h>
+#include <media/stagefright/foundation/ALooper.h>
+#include <media/stagefright/foundation/AMessage.h>
+#include "RkRingBuffer.h"
+//----------------------------------------
+
 namespace android {
 
 class AsyncCallbackThread;
@@ -1485,6 +1494,27 @@ protected:
     float                           mMasterVolume;
     std::atomic<float>              mMasterBalance{};
     audio_utils::Balance            mBalance;
+ //-----------------------rk code----------
+    void*                           mRkAiTmpBuffer;
+    struct resampler_itfe           *mRkAiResampler;
+    struct ring_buffer              *mRkAiRingBuffer;
+    sp<media::IRkAiCallback>        mRkAiCallback;
+    std::vector<int32_t>            mRkAiBuffer;
+    class RkAiWorkHandler : public AHandler {
+    public:
+        enum {
+            kWhatFrameReady,
+        };
+        RkAiWorkHandler() {}
+        ~RkAiWorkHandler() override = default;
+    protected:
+        void onMessageReceived(const sp<AMessage> &msg) override;
+    };
+    sp<ALooper>                     mRkAiLooper;
+    sp<RkAiWorkHandler>             mRkAiHandler;
+    void postFrameReady();
+    void onFrameReady();
+ //----------------------------------------
     int                             mNumWrites;
     int                             mNumDelayedWrites;
     bool                            mInWrite;

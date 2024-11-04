@@ -243,6 +243,7 @@ BINDER_METHOD_ENTRY(isBluetoothVariableLatencyEnabled) \
 BINDER_METHOD_ENTRY(supportsBluetoothVariableLatency) \
 BINDER_METHOD_ENTRY(getSoundDoseInterface) \
 BINDER_METHOD_ENTRY(getAudioPolicyConfig) \
+BINDER_METHOD_ENTRY(setRkAiCallback) \
 BINDER_METHOD_ENTRY(getAudioMixPort) \
 BINDER_METHOD_ENTRY(resetReferencesForTest) \
 
@@ -330,6 +331,7 @@ AudioFlinger::AudioFlinger()
     mediametrics::LogItem(mMetricsId)
         .set(AMEDIAMETRICS_PROP_EVENT, AMEDIAMETRICS_PROP_EVENT_VALUE_CTOR)
         .record();
+    mRkAiCallback = nullptr;
 }
 
 void AudioFlinger::onFirstRef()
@@ -1610,6 +1612,13 @@ float AudioFlinger::masterVolume_l() const
     return mMasterVolume;
 }
 
+//-----------------------rk code----------
+sp<media::IRkAiCallback> AudioFlinger::rkAiCallback_l() const
+{
+    return mRkAiCallback;
+}
+//----------------------------------------
+
 float AudioFlinger::getMasterBalance_l() const
 {
     return mMasterBalance;
@@ -1768,6 +1777,23 @@ status_t AudioFlinger::getSoundDoseInterface(const sp<media::ISoundDoseCallback>
     *soundDose = mMelReporter->getSoundDoseInterface(callback);
     return NO_ERROR;
 }
+
+//-----------------------rk code----------
+status_t AudioFlinger::setRkAiCallback(const sp<media::IRkAiCallback>& callback) {
+    status_t ret = initCheck();
+    if (ret != NO_ERROR) {
+        return ret;
+    }
+    // check calling permissions
+    if (!settingsAllowed()) {
+        return PERMISSION_DENIED;
+    }
+
+    audio_utils::lock_guard lock(mutex());
+    mRkAiCallback = callback;
+    return NO_ERROR;
+}
+//----------------------------------------
 
 status_t AudioFlinger::setStreamMute(audio_stream_type_t stream, bool muted)
 {

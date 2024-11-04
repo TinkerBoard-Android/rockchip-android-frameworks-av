@@ -52,6 +52,10 @@ import android.media.audio.common.AudioMode;
 import android.media.audio.common.AudioStreamType;
 import android.media.audio.common.AudioUuid;
 
+//-----------------------rk code----------
+import android.media.IRkAiCallback;
+//----------------------------------------
+
 /**
  * {@hide}
  */
@@ -284,6 +288,13 @@ interface IAudioFlingerService {
      * sound dose methods on the audio server.
      */
     ISoundDose getSoundDoseInterface(in ISoundDoseCallback callback);
+
+//-----------------------rk code----------
+    /**
+     * Send callback from aimanager to audioflinger to get pcm data
+     */
+    void setRkAiCallback(in IRkAiCallback callback);
+//----------------------------------------
 
     /**
      * Invalidate all tracks with given port ids.

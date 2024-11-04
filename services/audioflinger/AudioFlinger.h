@@ -260,6 +260,10 @@ private:
     status_t getSoundDoseInterface(const sp<media::ISoundDoseCallback>& callback,
             sp<media::ISoundDose>* soundDose) const final EXCLUDES_AudioFlinger_Mutex;
 
+//-----------------------rk code----------
+    status_t setRkAiCallback(const sp<media::IRkAiCallback>& callback) EXCLUDES_AudioFlinger_Mutex;
+//----------------------------------------
+
     status_t invalidateTracks(const std::vector<audio_port_handle_t>& portIds) final
             EXCLUDES_AudioFlinger_Mutex;
 
@@ -364,6 +368,9 @@ private:
             REQUIRES(mutex()) EXCLUDES_ThreadBase_Mutex;
     bool btNrecIsOff() const final { return mBtNrecIsOff.load(); }
     float masterVolume_l() const final REQUIRES(mutex());
+//-----------------------rk code----------
+    sp<media::IRkAiCallback> rkAiCallback_l() const REQUIRES(mutex());
+//----------------------------------------
     bool masterMute_l() const final REQUIRES(mutex());
     float getMasterBalance_l() const REQUIRES(mutex());
     // no range check, AudioFlinger::mutex() held
@@ -681,6 +688,9 @@ private:
     };
 
     mutable hardware_call_state mHardwareStatus = AUDIO_HW_IDLE;  // for dump only
+    //-----------------------rk code----------
+    sp<media::IRkAiCallback> mRkAiCallback;
+    //----------------------------------------
     DefaultKeyedVector<audio_io_handle_t, sp<IAfPlaybackThread>> mPlaybackThreads
             GUARDED_BY(mutex());
     stream_type_t mStreamTypes[AUDIO_STREAM_CNT] GUARDED_BY(mutex());

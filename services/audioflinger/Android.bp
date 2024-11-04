@@ -183,6 +183,7 @@ cc_defaults {
         "libutils",
         "libvibrator",
         "packagemanager_aidl-cpp",
+        "libstagefright_foundation",
     ],
 }
 
@@ -207,6 +208,7 @@ cc_library {
         "PatchPanel.cpp",
         "Threads.cpp",
         "Tracks.cpp",
+        "RkRingBuffer.cpp",
     ],
 
     include_dirs: [
