@@ -39,7 +39,7 @@ Mutex MediaPlayerFactory::sLock;
 MediaPlayerFactory::tFactoryMap MediaPlayerFactory::sFactoryMap;
 bool MediaPlayerFactory::sInitComplete = false;
 
-static status_t getFileName(int fd,String8 *FilePath) {
+static status_t getFileName(int fd, String8 *FilePath) {
     static ssize_t link_dest_size;
     static char link_dest[PATH_MAX];
     const char *ptr = NULL;
@@ -187,8 +187,13 @@ void MediaPlayerFactory::unregisterFactory(player_type type) {
 
 player_type MediaPlayerFactory::getPlayerType(const sp<IMediaPlayer>& client,
                                               const char* url) {
-    if (strstr(url,".ogg")
-        || strstr(url,".apk")) {
+    if (strcasestr(url, ".ogg") ||
+        strcasestr(url, ".mid") ||
+        strcasestr(url, ".mp3") ||
+        strcasestr(url, ".imy") ||
+        strcasestr(url, ".aac") ||
+        strcasestr(url, ".apk") ||
+        strcasestr(url, ".m4a")) {
         return NU_PLAYER;
     }
     GET_PLAYER_TYPE_IMPL(client, url);
@@ -200,17 +205,16 @@ player_type MediaPlayerFactory::getPlayerType(const sp<IMediaPlayer>& client,
                                               int64_t length) {
     String8 filePath;
     getFileName(fd,&filePath);
-    if (strstr(filePath.c_str(), ".ogg")
-        || strstr(filePath.c_str(), ".mid")
-        || strstr(filePath.c_str(), ".MID")
-        || strstr(filePath.c_str(), ".mp3")
-        || strstr(filePath.c_str(), ".imy")
-        || strstr(filePath.c_str(), ".aac")
-        || strstr(filePath.c_str(), ".apk")
-        || strstr(filePath.c_str(), ".m4a")
-        || strstr(filePath.c_str(), "notification_sound_cache")
-        || strstr(filePath.c_str(), "ringtone_cache")
-        || strstr(filePath.c_str(), "alarm_alert_cache")) {
+    if (strcasestr(filePath.string(), ".ogg") ||
+        strcasestr(filePath.string(), ".mid") ||
+        strcasestr(filePath.string(), ".mp3") ||
+        strcasestr(filePath.string(), ".imy") ||
+        strcasestr(filePath.string(), ".aac") ||
+        strcasestr(filePath.string(), ".apk") ||
+        strcasestr(filePath.string(), ".m4a") ||
+        strstr(filePath.string(), "notification_sound_cache") ||
+        strstr(filePath.string(), "ringtone_cache") ||
+        strstr(filePath.string(), "alarm_alert_cache")) {
         return NU_PLAYER;
     }
     GET_PLAYER_TYPE_IMPL(client, fd, offset, length);
