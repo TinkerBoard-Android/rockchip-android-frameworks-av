@@ -78,6 +78,7 @@ cc_defaults {
         "libstagefright_httplive",
         "libutils",
         "packagemanager_aidl-cpp",
+        "librockit_interface",
         "server_configurable_flags",
     ],
 

@@ -42,6 +42,7 @@
 #include "MetadataRetrieverClient.h"
 #include "StagefrightMetadataRetriever.h"
 #include "MediaPlayerFactory.h"
+#include "RockitMetadataRetriever.h"
 
 namespace android {
 
@@ -89,6 +90,17 @@ static sp<MediaMetadataRetrieverBase> createRetriever(player_type playerType)
         case NU_PLAYER:
         {
             p = new StagefrightMetadataRetriever;
+            break;
+        }
+        case ROCKIT_PLAYER:
+        {
+            char value[PROPERTY_VALUE_MAX];
+            if (property_get("cts_gts.status", value, NULL)
+                    && !strcasecmp("true", value)) {
+                p = new StagefrightMetadataRetriever;
+            } else {
+                p = new RockitMetadataRetriever;
+            }
             break;
         }
         default:
