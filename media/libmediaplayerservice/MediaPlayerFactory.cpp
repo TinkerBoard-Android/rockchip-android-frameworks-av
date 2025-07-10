@@ -205,16 +205,16 @@ player_type MediaPlayerFactory::getPlayerType(const sp<IMediaPlayer>& client,
                                               int64_t length) {
     String8 filePath;
     getFileName(fd,&filePath);
-    if (strcasestr(filePath.string(), ".ogg") ||
-        strcasestr(filePath.string(), ".mid") ||
-        strcasestr(filePath.string(), ".mp3") ||
-        strcasestr(filePath.string(), ".imy") ||
-        strcasestr(filePath.string(), ".aac") ||
-        strcasestr(filePath.string(), ".apk") ||
-        strcasestr(filePath.string(), ".m4a") ||
-        strstr(filePath.string(), "notification_sound_cache") ||
-        strstr(filePath.string(), "ringtone_cache") ||
-        strstr(filePath.string(), "alarm_alert_cache")) {
+    if (strcasestr(filePath.c_str(), ".ogg") ||
+        strcasestr(filePath.c_str(), ".mid") ||
+        strcasestr(filePath.c_str(), ".mp3") ||
+        strcasestr(filePath.c_str(), ".imy") ||
+        strcasestr(filePath.c_str(), ".aac") ||
+        strcasestr(filePath.c_str(), ".apk") ||
+        strcasestr(filePath.c_str(), ".m4a") ||
+        strstr(filePath.c_str(), "notification_sound_cache") ||
+        strstr(filePath.c_str(), "ringtone_cache") ||
+        strstr(filePath.c_str(), "alarm_alert_cache")) {
         return NU_PLAYER;
     }
     GET_PLAYER_TYPE_IMPL(client, fd, offset, length);
