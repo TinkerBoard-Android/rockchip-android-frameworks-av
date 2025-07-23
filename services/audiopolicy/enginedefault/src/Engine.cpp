@@ -24,6 +24,10 @@
 #define ALOGVV(a...) do { } while(0)
 #endif
 
+//-----------------------rk code----------
+#define HDMIIN_SESSION_ID 32761
+//----------------------------------------
+
 #include "Engine.h"
 #include <android-base/macros.h>
 #include <AudioPolicyManagerObserver.h>
@@ -898,7 +902,12 @@ sp<DeviceDescriptor> Engine::getInputDeviceForAttributes(const audio_attributes_
     const auto availableInputDevices = getApmObserver()->getAvailableInputDevices();
     const auto &inputs = getApmObserver()->getInputs();
     std::string address;
-
+//-----------------------rk code----------
+    if (session == HDMIIN_SESSION_ID) {
+        return availableInputDevices.getDevice(
+            AUDIO_DEVICE_IN_HDMI, String8(""), AUDIO_FORMAT_DEFAULT);
+    }
+//----------------------------------------
     //
     // Explicit Routing ??? what is the priority of explicit routing? Shall it be considered
     // first as it used to be by APM?

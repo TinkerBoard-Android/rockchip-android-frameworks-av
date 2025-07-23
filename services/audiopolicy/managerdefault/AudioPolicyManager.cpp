@@ -6821,7 +6821,13 @@ status_t AudioPolicyManager::initialize() {
 
     // Silence ALOGV statements
     property_set("log.tag." LOG_TAG, "D");
-
+//-----------------------rk code----------
+    setDeviceConnectionStateInt(AUDIO_DEVICE_IN_HDMI,
+                                AUDIO_POLICY_DEVICE_STATE_AVAILABLE,
+                                "",
+                                "",
+                                AUDIO_FORMAT_DEFAULT);
+//----------------------------------------
     updateDevicesAndOutputs();
     return status;
 }
