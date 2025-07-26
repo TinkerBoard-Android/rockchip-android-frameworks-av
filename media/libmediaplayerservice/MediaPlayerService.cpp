@@ -84,6 +84,9 @@
 #include "TestPlayerStub.h"
 #include <nuplayer/NuPlayerDriver.h>
 
+//-----rk-code---------
+#include "RemoteDisplay.h"
+//-----------------
 
 static const int kDumpLockRetries = 50;
 static const int kDumpLockSleepUs = 20000;
@@ -530,12 +533,23 @@ sp<IMediaCodecList> MediaPlayerService::getCodecList() const {
 }
 
 sp<IRemoteDisplay> MediaPlayerService::listenForRemoteDisplay(
-        const String16 &/*opPackageName*/,
-        const sp<IRemoteDisplayClient>& /*client*/,
-        const String8& /*iface*/) {
-    ALOGE("listenForRemoteDisplay is no longer supported!");
+    //---------------rk-changed---------
+    //    const String16 &/*opPackageName*/,
+    //    const sp<IRemoteDisplayClient>& /*client*/,
+    //    const String8& /*iface*/) {
+    //ALOGE("listenForRemoteDisplay is no longer supported!");
 
-    return NULL;
+    //return NULL;
+
+        const String16 &opPackageName,
+        const sp<IRemoteDisplayClient>& client,
+        const String8& iface) {
+    if (!checkPermission("android.permission.CONTROL_WIFI_DISPLAY")) {
+        return NULL;
+    }
+
+    return new RemoteDisplay(opPackageName, client, iface.c_str());
+    //----------------
 }
 
 status_t MediaPlayerService::AudioOutput::dump(int fd, const Vector<String16>& args) const

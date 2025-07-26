@@ -30,6 +30,7 @@ filegroup {
         "StagefrightMetadataRetriever.cpp",
         "StagefrightRecorder.cpp",
         "TestPlayerStub.cpp",
+        "RemoteDisplay.cpp",
     ],
 }
 
@@ -79,6 +80,7 @@ cc_defaults {
         "libutils",
         "packagemanager_aidl-cpp",
         "librockit_interface",
+        "libstagefright_wfd",
         "server_configurable_flags",
     ],
 
@@ -87,6 +89,10 @@ cc_defaults {
         "libstagefright_rtsp_headers",
         "libstagefright_webm_headers",
         "media_plugin_headers",
+    ],
+
+    include_dirs: [
+        "frameworks/av/media/libstagefright/wifi-display",
     ],
 
     static_libs: [
