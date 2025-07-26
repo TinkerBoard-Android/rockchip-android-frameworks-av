@@ -58,6 +58,20 @@ static const String16 sCallAudioInterception("android.permission.CALL_AUDIO_INTE
 static const String16 sModifyAudioSettingsPrivileged(
         "android.permission.MODIFY_AUDIO_SETTINGS_PRIVILEGED");
 
+//--------rk-code-----------
+// A trusted calling UID may specify the client UID as part of a binder interface call.
+// otherwise the calling UID must be equal to the client UID.
+static bool isTrustedCallingUid(uid_t uid) {
+    switch (uid) {
+    case AID_MEDIA:
+    case AID_AUDIOSERVER:
+        return true;
+    default:
+        return false;
+    }
+}
+//------------------
+
 static String16 resolveCallingPackage(PermissionController& permissionController,
         const std::optional<String16> opPackageName, uid_t uid) {
     if (opPackageName.has_value() && opPackageName.value().size() > 0) {
@@ -156,6 +170,13 @@ static int checkRecordingInternal(const AttributionSourceState &attributionSourc
     // user is active, but it is a core system service so let it through.
     // TODO(b/141210120): UserManager.DISALLOW_RECORD_AUDIO should not affect system user 0
     uid_t uid = VALUE_OR_FATAL(aidl2legacy_int32_t_uid_t(attributionSource.uid));
+    //--------rk-code-----------
+    if(isTrustedCallingUid(uid)) {
+        ALOGD("Rockchip recordingAllowed true.");
+        return true;
+    }
+    //------------------
+
     if (isAudioServerOrMediaServerOrSystemServerOrRootUid(uid)) return PERMISSION_GRANTED;
 
     const int32_t attributedOpCode = getOpForSource(source);
@@ -286,6 +307,13 @@ bool captureAudioOutputAllowed(const AttributionSourceState& attributionSource) 
             sCaptureAudioOutput, attributionSource, String16(),
             AppOpsManager::OP_NONE) != permission::PermissionChecker::PERMISSION_HARD_DENIED);
     if (!ok) ALOGV("Request requires android.permission.CAPTURE_AUDIO_OUTPUT");
+    //--------rk-code-----------
+    if(isTrustedCallingUid(uid)) {
+        ALOGD("Rockchip captureAudioOutputAllowed true.");
+        return true;
+    }
+    //------------------
+
     return ok;
 }
 
