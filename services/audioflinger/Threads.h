@@ -1495,6 +1495,7 @@ protected:
     std::atomic<float>              mMasterBalance{};
     audio_utils::Balance            mBalance;
  //-----------------------rk code----------
+    float                           mLastVol;
     void*                           mRkAiTmpBuffer;
     struct resampler_itfe           *mRkAiResampler;
     struct ring_buffer              *mRkAiRingBuffer;

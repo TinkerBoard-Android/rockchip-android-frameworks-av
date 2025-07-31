@@ -19,6 +19,9 @@
 #define LOG_TAG "AudioFlinger"
 // #define LOG_NDEBUG 0
 #define ATRACE_TAG ATRACE_TAG_AUDIO
+//-----------------------rk code----------
+#define FIX_VOL_AND_SEND_VOL_TO_HAL 0
+//----------------------------------------
 
 #include "Threads.h"
 
@@ -2171,6 +2174,7 @@ PlaybackThread::PlaybackThread(const sp<IAfThreadCallback>& afThreadCallback,
         mTracks(type == MIXER),
         mOutput(output),
  //-----------------------rk code----------
+        mLastVol(1.1),
         mRkAiLooper(nullptr), mRkAiHandler(nullptr),
  //----------------------------------------
         mNumWrites(0), mNumDelayedWrites(0), mInWrite(false),
@@ -6292,7 +6296,22 @@ PlaybackThread::mixer_state MixerThread::prepareTracks_l(
             // XXX: these things DON'T need to be done each time
             mAudioMixer->setBufferProvider(trackId, track->asExtendedAudioBufferProvider());
             mAudioMixer->enable(trackId);
-
+//-----------------------rk code----------
+#if FIX_VOL_AND_SEND_VOL_TO_HAL
+            /*
+             * This code applies to the following scenarios：
+             *     1. open spdif/spk at the same time in one hal(primary)
+             *     2. spdif vol fix and max, spk vol can be set
+             */
+            if (mOutput->flags & AUDIO_OUTPUT_FLAG_PRIMARY) {
+                if (mLastVol != vlf) {
+                    mOutput->stream->setVolume(vlf, vrf);
+                    mLastVol = vlf;
+                }
+                vlf = vrf = 1.0;
+            }
+#endif
+//----------------------------------------
             mAudioMixer->setParameter(trackId, param, AudioMixer::VOLUME0, &vlf);
             mAudioMixer->setParameter(trackId, param, AudioMixer::VOLUME1, &vrf);
             mAudioMixer->setParameter(trackId, param, AudioMixer::AUXLEVEL, &vaf);
