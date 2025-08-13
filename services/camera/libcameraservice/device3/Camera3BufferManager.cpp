@@ -367,7 +367,10 @@ status_t Camera3BufferManager::onBufferReleased(
         StreamSet& streamSet = mStreamSetMap.editValueFor(streamSetKey);
         BufferCountMap& handOutBufferCounts = streamSet.handoutBufferCountMap;
         size_t& bufferCount = handOutBufferCounts.editValueFor(streamId);
-        bufferCount--;
+        //-------rk-code---
+        if (bufferCount > 0)
+        //-------------
+            bufferCount--;
         ALOGV("%s: Stream %d set %d(%d): Buffer count now %zu", __FUNCTION__, streamId,
                 streamSetId, isMultiRes, bufferCount);
 
