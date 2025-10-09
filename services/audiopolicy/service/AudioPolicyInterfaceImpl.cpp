@@ -1011,6 +1011,14 @@ Status AudioPolicyService::startInput(int32_t portIdAidl)
         setAppState_l(client, APP_STATE_IDLE);
     }
 
+    //--------rk-code-----------
+    bool isRemoteWFD = (strcmp(client->attributes.tags, "rockchip-wfd") == 0);
+    if (isRemoteWFD) {
+        setAppState_l(client, APP_STATE_TOP);
+        ALOGD("RK WFD AudioPolicyService startInput setAppState TOP");
+    }
+    //------------------
+
     client->active = true;
     client->startTimeNs = systemTime();
     // This call updates the silenced state, and since we are active, appropriately notifies appops

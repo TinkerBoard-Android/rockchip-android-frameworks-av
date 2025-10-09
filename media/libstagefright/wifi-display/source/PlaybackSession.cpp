@@ -1066,6 +1066,8 @@ status_t WifiDisplaySource::PlaybackSession::addVideoSource(
 status_t WifiDisplaySource::PlaybackSession::addAudioSource(bool usePCMAudio) {
     audio_attributes_t attr = AUDIO_ATTRIBUTES_INITIALIZER;
     attr.source = AUDIO_SOURCE_REMOTE_SUBMIX;
+    strncpy(attr.tags, "rockchip-wfd", AUDIO_ATTRIBUTES_TAGS_MAX_SIZE - 1);
+    attr.tags[AUDIO_ATTRIBUTES_TAGS_MAX_SIZE - 1] = '\0';
     sp<AudioSource> audioSource = new AudioSource(
             &attr,
             mOpPackageName,
