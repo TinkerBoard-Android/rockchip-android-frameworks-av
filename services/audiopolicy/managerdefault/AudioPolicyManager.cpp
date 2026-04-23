@@ -1204,6 +1204,16 @@ status_t AudioPolicyManager::getOutputForAttrInt(
         ALOGD("%s: rejecting request as secondary mixes only support pcm", __func__);
         return BAD_VALUE;
     }
+
+    //-----rk-code-----//
+    /* no removable devices on remote submix (e.g. BT) */
+    outputDevices = mEngine->getOutputDevicesForAttributes(*resultAttr, requestedDevice, false);
+    DeviceVector devices = outputDevices.getDevicesFromType(AUDIO_DEVICE_OUT_BLUETOOTH_A2DP);
+    if (!devices.isEmpty()) {
+        usePrimaryOutputFromPolicyMixes = false;
+    }
+    //-----------------//
+
     if (usePrimaryOutputFromPolicyMixes) {
         sp<DeviceDescriptor> deviceDesc =
                 mAvailableOutputDevices.getDevice(primaryMix->mDeviceType,
@@ -1219,7 +1229,10 @@ status_t AudioPolicyManager::getOutputForAttrInt(
         bool tryDirectForChannelMask = policyDesc != nullptr
                     && (audio_channel_count_from_out_mask(policyDesc->getConfig().channel_mask) <
                         audio_channel_count_from_out_mask(config->channel_mask));
-        if (deviceDesc != nullptr && (tryDirectForFlags || tryDirectForChannelMask)) {
+        //-----rk-code-----//
+        bool tryMMapFlags = *flags & (AUDIO_OUTPUT_FLAG_DIRECT | AUDIO_OUTPUT_FLAG_MMAP_NOIRQ);
+        //-----------------//
+        if (deviceDesc != nullptr && (tryDirectForFlags || tryDirectForChannelMask || tryMMapFlags)) {
             audio_io_handle_t newOutput;
             status = openDirectOutput(
                     *stream, session, config,
@@ -2333,20 +2346,15 @@ status_t AudioPolicyManager::startSource(const sp<SwAudioOutputDescriptor>& outp
 
         // apply volume rules for current stream and device if necessary
         auto &curves = getVolumeCurves(client->attributes());
-        //-----rk-code-----//
-        if (!outputDesc->useHwGain()) {
-            if (NO_ERROR != checkAndSetVolume(curves, client->volumeSource(),
-                            curves.getVolumeIndex(outputDesc->devices().types()),
-                            outputDesc,
-                            outputDesc->devices().types(), 0 /*delay*/,
-                            false /*force*/)) {
-                // request AudioService to reinitialize the volume curves asynchronously
-                ALOGE("checkAndSetVolume failed, requesting volume range init");
-                mpClientInterface->onVolumeRangeInitRequest();
-            };
-        }
-        //---------------//
-
+        if (NO_ERROR != checkAndSetVolume(curves, client->volumeSource(),
+                          curves.getVolumeIndex(outputDesc->devices().types()),
+                          outputDesc,
+                          outputDesc->devices().types(), 0 /*delay*/,
+                          outputDesc->useHwGain() /*force*/)) {
+            // request AudioService to reinitialize the volume curves asynchronously
+            ALOGE("checkAndSetVolume failed, requesting volume range init");
+            mpClientInterface->onVolumeRangeInitRequest();
+        };
 
         // update the outputs if starting an output with a stream that can affect notification
         // routing

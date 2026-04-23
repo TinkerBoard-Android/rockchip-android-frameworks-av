@@ -27,6 +27,7 @@
 //-----------------------rk code----------
 // open all the devices simultaneously in one hal
 #define OPEN_ALL_DEVICES_SIMULT 0
+#define HDMIIN_SESSION_ID 32761
 //----------------------------------------
 
 #include "Engine.h"
@@ -365,15 +366,22 @@ DeviceVector Engine::getDevicesForStrategyInt(legacy_strategy strategy,
     case STRATEGY_REROUTING:
     case STRATEGY_MEDIA: {
         DeviceVector devices2;
-        if (strategy != STRATEGY_SONIFICATION) {
-            // no sonification on remote submix (e.g. WFD)
-            sp<DeviceDescriptor> remoteSubmix;
-            if ((remoteSubmix = availableOutputDevices.getDevice(
-                    AUDIO_DEVICE_OUT_REMOTE_SUBMIX, String8("0"),
-                    AUDIO_FORMAT_DEFAULT)) != nullptr) {
-                devices2.add(remoteSubmix);
+
+        //-----rk-code-----//
+        /* removable devices are priority */
+        if (getLastRemovableMediaDevices().size() <= 0) {
+            /* no removable devices on remote submix (e.g. BT) */
+            if (strategy != STRATEGY_SONIFICATION) {
+                // no sonification on remote submix (e.g. WFD)
+                sp<DeviceDescriptor> remoteSubmix;
+                if ((remoteSubmix = availableOutputDevices.getDevice(
+                        AUDIO_DEVICE_OUT_REMOTE_SUBMIX, String8("0"),
+                        AUDIO_FORMAT_DEFAULT)) != nullptr) {
+                    devices2.add(remoteSubmix);
+                }
             }
         }
+        //-----------------//
 
         if ((devices2.isEmpty()) &&
             (getForceUse(AUDIO_POLICY_FORCE_FOR_MEDIA) == AUDIO_POLICY_FORCE_SPEAKER)) {
@@ -845,6 +853,12 @@ sp<DeviceDescriptor> Engine::getInputDeviceForAttributes(const audio_attributes_
     const auto &inputs = getApmObserver()->getInputs();
     std::string address;
 
+//-----------------------rk code----------
+    if (session == HDMIIN_SESSION_ID) {
+        return availableInputDevices.getDevice(
+            AUDIO_DEVICE_IN_HDMI, String8(""), AUDIO_FORMAT_DEFAULT);
+    }
+//----------------------------------------
     //
     // Explicit Routing ??? what is the priority of explicit routing? Shall it be considered
     // first as it used to be by APM?
